@@ -101,20 +101,37 @@
 <!-- ============================================================ inkboy -->
 <section id="inkboy" class="band">
   <div class="wrap">
-    <p class="kicker">The showcase app</p>
-    <h2>Inkboy: Game Boy on paper</h2>
+    <p class="kicker">The showcase app · Inkboy 0.10.3</p>
+    <h2>Inkboy: Game Boy, and now Game Boy Advance, on paper</h2>
     <p class="lede narrow">
       E-ink was never meant to move. Inkboy is a Game Boy, Game Boy Color and Game Boy Advance
       emulator written from scratch in Rust, for a slow processor and a slower screen. It passes 871
       hardware test programs, and it gets the picture onto the glass without tearing or flashing.
     </p>
 
-    <div class="gallery">
+    <div class="new">
+      <div class="new-head">
+        <span class="tag">New in 0.10</span>
+        <h3>The Game Boy Advance</h3>
+        <p>A second core of its own, behind the same front end: drop a <code>.gba</code> file in the books folder and the console redraws itself as an Advance, with its own intro, L and R under the glass, and menus fitted to its wider screen.</p>
+      </div>
+      <ul class="new-list">
+        <li><b>ARM7TDMI, ARM and Thumb</b>, every mode's registers and the pipeline, recompiled to the reader's own ARM code on the device.</li>
+        <li><b>Both CPU cores</b>: one runs the game's frames while the other puts the last one on the panel.</li>
+        <li><b>The whole picture unit</b>: tile, affine and bitmap modes, affine objects, windows, blending, fades and mosaic.</li>
+        <li><b>No BIOS file</b>: division, square roots, arc tangents, the decompressors and the affine helpers are written in Rust. 0.10.3 makes the Huffman decompressor write a word at a time, as the real BIOS does, so pictures unpacked straight into video memory come out whole.</li>
+        <li><b>Every save type</b>: battery RAM, 64K and 128K flash, and EEPROM, found by the save library's name in the game.</li>
+        <li><b>The cartridge clock</b> (S-3511) that some games keep the time of day with, set from the reader's own clock.</li>
+      </ul>
+    </div>
+
+    <div class="gallery six">
       <figure><img src="img/inkboy-play.png" alt="Inkboy playing" loading="lazy" width="825" height="1200"><figcaption>Playing</figcaption></figure>
       <figure><img src="img/inkboy-shelf.png" alt="The shelf of games" loading="lazy" width="825" height="1200"><figcaption>The shelf</figcaption></figure>
       <figure><img src="img/inkboy-menu.png" alt="The pause menu" loading="lazy" width="825" height="1200"><figcaption>Pause menu</figcaption></figure>
       <figure><img src="img/inkboy-rewind.png" alt="The rewind bar" loading="lazy" width="825" height="1200"><figcaption>Two-minute rewind</figcaption></figure>
       <figure><img src="img/inkboy-advance.png" alt="A homebrew Pong game on the Advance core" loading="lazy" width="825" height="1200"><figcaption>Game Boy Advance</figcaption></figure>
+      <figure><img src="img/inkboy-advance-menu.png" alt="The Advance's pause menu" loading="lazy" width="825" height="1200"><figcaption>Advance menu</figcaption></figure>
     </div>
     <p class="note">The games shown are the test suite's practice room and a homebrew Pong. Inkboy comes with no games.</p>
 
@@ -128,7 +145,8 @@
         </p>
         <p>
           For the Advance, game code is recompiled into native ARM on the reader, a block at a time,
-          with cycle counts kept identical to the interpreter. On a busy test program under qemu that's about 11× faster. No BIOS file is needed.
+          with cycle counts kept identical to the interpreter. On a busy test program under qemu that's about 11× faster.
+          The Advance core passes every one of jsmolka's ARM, Thumb, memory, BIOS and save test programs.
         </p>
       </div>
       <table class="suites">

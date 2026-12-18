@@ -230,3 +230,16 @@ footer p { max-width: 80ch; }
   .bignums li { grid-template-columns: 1fr; gap: 2px; }
   .wf { padding: 16px; box-shadow: 4px 4px 0 var(--ink); }
 }
+
+/* Inkboy: what's new */
+.gallery.six { grid-template-columns: repeat(6, 1fr); }
+.new { display: grid; grid-template-columns: 1fr 1.4fr; gap: 40px; background: var(--paper); border: 1px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 28px; margin-bottom: 56px; }
+.new .tag { display: inline-block; font: 700 12px var(--mono); text-transform: uppercase; letter-spacing: .1em; background: var(--ink); color: var(--paper); padding: 4px 8px; margin-bottom: 14px; }
+.new-head h3 { font-size: 24px; }
+.new-head p { color: var(--ink-2); font-size: 15.5px; margin: 0; }
+.new-list { list-style: none; padding: 0; margin: 0; }
+.new-list li { font-size: 14.5px; color: var(--ink-2); padding: 9px 0; border-bottom: 1px solid var(--rule); }
+.new-list li:first-child { padding-top: 0; }
+.new-list b { color: var(--ink); }
+@media (max-width: 960px) { .new { grid-template-columns: 1fr; gap: 20px; } .gallery.six { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 600px) { .new { padding: 18px; } .gallery.six { grid-template-columns: repeat(2, 1fr); } }
