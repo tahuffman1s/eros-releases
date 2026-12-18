@@ -250,4 +250,74 @@
     ['wf-from', 'wf-to', 'wf-temp', 'wf-reach'].forEach(id => $(id).addEventListener('input', draw));
     draw();
   }
+  // ---------------------------------------------------------------- Inkfiend: why dots boil
+  // Same flickering, shimmering wall drawn two ways: error diffusion (Floyd-Steinberg) on the
+  // left; on the right a 4x4 ordered pattern fixed to the screen, where a dot keeps its grey
+  // until that grey moved by 10 or more (as Inkfiend's src/dots.rs does).
+  const bc = document.getElementById('boil');
+  if (bc) {
+    const ctx = bc.getContext('2d');
+    const DW = 100, DH = 140, S = 2, GAP = 20, TOP = 34;
+    const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+    const base = new Float32Array(DW * DH);
+    for (let y = 0; y < DH; y++) for (let x = 0; x < DW; x++) {
+      // a dim brick wall with a lit doorway, mostly dark as Doom's views are
+      const mortar = (y % 14 < 2) || ((x + (Math.floor(y / 14) % 2) * 9) % 18 < 2);
+      let g = mortar ? 30 : 70 + 25 * Math.sin(x * 0.7) * Math.sin(y * 0.5);
+      const dx = (x - 50) / 18, dy = (y - 95) / 30;
+      if (dx * dx < 1 && y > 60) g = 150 + 60 * (1 - Math.abs(dx));
+      g *= 0.6 + 0.6 * (1 - y / DH);
+      base[y * DW + x] = g;
+    }
+    const prevA = new Uint8Array(DW * DH), prevB = new Uint8Array(DW * DH), drawn = new Float32Array(DW * DH).fill(-999);
+    let t = 0, first = true, sumA = 0, sumB = 0, n = 0;
+    const frame = () => {
+      t++;
+      const flick = 1 + 0.06 * Math.sin(t * 1.7) + 0.04 * Math.sin(t * 4.3);
+      const g = new Float32Array(DW * DH);
+      for (let i = 0; i < g.length; i++) g[i] = Math.min(255, base[i] * flick + (Math.random() - 0.5) * 8);
+      // error diffusion
+      const e = Float32Array.from(g), A = new Uint8Array(DW * DH);
+      for (let y = 0; y < DH; y++) for (let x = 0; x < DW; x++) {
+        const i = y * DW + x, v = e[i], o = v >= 128 ? 255 : 0, err = v - o; A[i] = o ? 1 : 0;
+        if (x + 1 < DW) e[i + 1] += err * 7 / 16;
+        if (y + 1 < DH) { if (x) e[i + DW - 1] += err * 3 / 16; e[i + DW] += err * 5 / 16; if (x + 1 < DW) e[i + DW + 1] += err / 16; }
+      }
+      // fixed ordered pattern with a dead band
+      const B = new Uint8Array(DW * DH);
+      for (let y = 0; y < DH; y++) for (let x = 0; x < DW; x++) {
+        const i = y * DW + x;
+        if (Math.abs(g[i] - drawn[i]) >= 10) drawn[i] = g[i];
+        B[i] = drawn[i] > (BAYER[y % 4][x % 4] + 0.5) * 16 ? 1 : 0;
+      }
+      let ca = 0, cb = 0;
+      for (let i = 0; i < A.length; i++) { if (A[i] !== prevA[i]) ca++; if (B[i] !== prevB[i]) cb++; }
+      prevA.set(A); prevB.set(B);
+      if (!first) { sumA += ca; sumB += cb; n++; }
+      // draw: changed dots in yellow for a moment
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, bc.width, bc.height);
+      ctx.font = '12px ui-monospace, Menlo, monospace'; ctx.fillStyle = '#141414';
+      ctx.fillText('error diffusion', 10, 20); ctx.fillText('fixed pattern', 10 + DW * S + GAP, 20);
+      const paint = (D, ox, changed) => {
+        for (let y = 0; y < DH; y++) for (let x = 0; x < DW; x++) {
+          const i = y * DW + x;
+          if (changed && changed[i]) { ctx.fillStyle = '#f2c14e'; ctx.fillRect(ox + x * S, TOP + y * S, S, S); }
+          else if (!D[i]) { ctx.fillStyle = '#141414'; ctx.fillRect(ox + x * S, TOP + y * S, S, S); }
+        }
+      };
+      paint(A, 10, first ? null : A.map((v, i) => v !== lastA[i]));
+      paint(B, 10 + DW * S + GAP, first ? null : B.map((v, i) => v !== lastB[i]));
+      lastA = A; lastB = B; first = false;
+      const st = document.querySelectorAll('#boil-stats b');
+      if (n) { st[0].textContent = Math.round(sumA / n).toLocaleString(); st[1].textContent = Math.round(sumB / n).toLocaleString(); }
+    };
+    let lastA = new Uint8Array(DW * DH), lastB = new Uint8Array(DW * DH);
+    if (reduce) { frame(); frame(); }
+    else {
+      let last = 0, visible = false;
+      new IntersectionObserver(([en]) => visible = en.isIntersecting).observe(bc);
+      const loop = ts => { if (visible && ts - last > 125) { frame(); last = ts; } requestAnimationFrame(loop); };
+      frame(); requestAnimationFrame(loop);
+    }
+  }
 })();

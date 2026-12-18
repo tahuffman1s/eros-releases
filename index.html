@@ -15,6 +15,7 @@
     <a href="#reading">Reading</a>
     <a href="#apps">Apps</a>
     <a href="#inkboy">Inkboy</a>
+    <a href="#doom">Doom</a>
     <a href="#eink">E-ink</a>
     <a href="#connected">Connected</a>
     <a href="#fast">Speed</a>
@@ -39,7 +40,7 @@
     <ul class="facts">
       <li><b>0.65 s</b><span>kernel to init</span></li>
       <li><b>0.6 s</b><span>to open <i>The Lord of the Rings</i> (was 13 s)</span></li>
-      <li><b>17</b><span>signed apps in the store</span></li>
+      <li><b>18</b><span>signed apps in the store, Doom included</span></li>
       <li><b>−29 %</b><span>e-ink update time vs. stock</span></li>
     </ul>
   </div>
@@ -95,45 +96,49 @@
     <figure><img src="img/app-localsend-nearby.png" alt="LocalSend nearby devices" loading="lazy" width="825" height="1200"><figcaption><b>LocalSend</b>Send books from your phone or laptop.</figcaption></figure>
     <figure><img src="img/app-hiddenword-play.png" alt="Hidden Word game" loading="lazy" width="825" height="1200"><figcaption><b>Hidden Word</b>A daily word game in black, grey and white.</figcaption></figure>
   </div>
-  <p class="note">Also: the NetSurf web browser (pages turn instead of scrolling), Files, Fonts, Calculator, Buttons (key remapping), a Magic: The Gathering companion, and Inkboy. Screens are from each app's simulator scripts.</p>
+  <p class="note">Also: the NetSurf web browser (pages turn instead of scrolling), Files, Fonts, Calculator, Buttons (key remapping), a Magic: The Gathering companion, Inkboy and Inkfiend (below). Screens are from each app's simulator scripts.</p>
 </section>
 
 <!-- ============================================================ inkboy -->
 <section id="inkboy" class="band">
   <div class="wrap">
-    <p class="kicker">The showcase app · Inkboy 0.10.3</p>
-    <h2>Inkboy: Game Boy, and now Game Boy Advance, on paper</h2>
+    <p class="kicker">The showcase app · Inkboy 0.10.19</p>
+    <h2>Inkboy: Game Boy, Color and Advance, on paper</h2>
     <p class="lede narrow">
       E-ink was never meant to move. Inkboy is a Game Boy, Game Boy Color and Game Boy Advance
       emulator written from scratch in Rust, for a slow processor and a slower screen. It passes 871
-      hardware test programs, and it gets the picture onto the glass without tearing or flashing.
+      hardware test programs, gets the picture onto the glass without tearing or flashing, and now
+      has achievements, cheats and game info as well.
     </p>
+
+    <div class="gallery four">
+      <figure><img src="img/inkboy-play.png" alt="Inkboy playing the practice room" loading="lazy" width="825" height="1200"><figcaption>Playing</figcaption></figure>
+      <figure><img src="img/inkboy-popup.png" alt="An achievement popping up over the game" loading="lazy" width="825" height="1200"><figcaption>Achievement unlocked</figcaption></figure>
+      <figure><img src="img/inkboy-achievements.png" alt="The list of a game's achievements" loading="lazy" width="825" height="1200"><figcaption>Achievements</figcaption></figure>
+      <figure><img src="img/inkboy-phone.png" alt="A QR code to log in with a phone" loading="lazy" width="825" height="1200"><figcaption>Log in with your phone</figcaption></figure>
+      <figure><img src="img/inkboy-cheats.png" alt="The cheats list" loading="lazy" width="825" height="1200"><figcaption>Cheats</figcaption></figure>
+      <figure><img src="img/inkboy-info.png" alt="A game's info box" loading="lazy" width="825" height="1200"><figcaption>Game info</figcaption></figure>
+      <figure><img src="img/inkboy-shelf.png" alt="The shelf of games, with a favourite starred" loading="lazy" width="825" height="1200"><figcaption>The shelf</figcaption></figure>
+      <figure><img src="img/inkboy-advance.png" alt="A homebrew Pong game on the Advance core" loading="lazy" width="825" height="1200"><figcaption>Game Boy Advance</figcaption></figure>
+    </div>
 
     <div class="new">
       <div class="new-head">
         <span class="tag">New in 0.10</span>
-        <h3>The Game Boy Advance</h3>
-        <p>A second core of its own, behind the same front end: drop a <code>.gba</code> file in the books folder and the console redraws itself as an Advance, with its own intro, L and R under the glass, and menus fitted to its wider screen.</p>
+        <h3>More than an emulator</h3>
+        <p>Inkboy 0.10 added a whole Game Boy Advance core, and the releases since then have built a full front end around the games.</p>
       </div>
       <ul class="new-list">
-        <li><b>ARM7TDMI, ARM and Thumb</b>, every mode's registers and the pipeline, recompiled to the reader's own ARM code on the device.</li>
-        <li><b>Both CPU cores</b>: one runs the game's frames while the other puts the last one on the panel.</li>
-        <li><b>The whole picture unit</b>: tile, affine and bitmap modes, affine objects, windows, blending, fades and mosaic.</li>
-        <li><b>No BIOS file</b>: division, square roots, arc tangents, the decompressors and the affine helpers are written in Rust. 0.10.3 makes the Huffman decompressor write a word at a time, as the real BIOS does, so pictures unpacked straight into video memory come out whole.</li>
-        <li><b>Every save type</b>: battery RAM, 64K and 128K flash, and EEPROM, found by the save library's name in the game.</li>
-        <li><b>The cartridge clock</b> (S-3511) that some games keep the time of day with, set from the reader's own clock.</li>
+        <li><b>RetroAchievements.</b> Inkboy reads rcheevos' rules itself and checks unearned achievements after every frame. It agrees with 128 of rcheevos' own tests. Earned ones spring up over the game with twinkling stars, and if you're offline they're kept and sent later.</li>
+        <li><b>Log in with a phone.</b> Scan a QR code and type your password on your phone's keyboard. The reader serves the login page itself, at a one-time secret address, and keeps only the token.</li>
+        <li><b>Cheats with nothing to type.</b> Over 25,000 GameShark, Game Genie and CodeBreaker cheats from the libretro database, listed by name.</li>
+        <li><b>Game info</b>: developer, publisher, year, genre and region, found by the file's checksum, so renamed files still match.</li>
+        <li><b>The Game Boy Advance</b>, recompiled to native ARM on both CPU cores, with every save type, no BIOS file, and the cartridge clock some games keep the time with.</li>
+        <li><b>And more:</b> turbo buttons, rewind and fast forward keys, favourites and shelf sorting, a SHADES slider, and a camera key that saves the game's picture in full colour.</li>
       </ul>
     </div>
 
-    <div class="gallery six">
-      <figure><img src="img/inkboy-play.png" alt="Inkboy playing" loading="lazy" width="825" height="1200"><figcaption>Playing</figcaption></figure>
-      <figure><img src="img/inkboy-shelf.png" alt="The shelf of games" loading="lazy" width="825" height="1200"><figcaption>The shelf</figcaption></figure>
-      <figure><img src="img/inkboy-menu.png" alt="The pause menu" loading="lazy" width="825" height="1200"><figcaption>Pause menu</figcaption></figure>
-      <figure><img src="img/inkboy-rewind.png" alt="The rewind bar" loading="lazy" width="825" height="1200"><figcaption>Two-minute rewind</figcaption></figure>
-      <figure><img src="img/inkboy-advance.png" alt="A homebrew Pong game on the Advance core" loading="lazy" width="825" height="1200"><figcaption>Game Boy Advance</figcaption></figure>
-      <figure><img src="img/inkboy-advance-menu.png" alt="The Advance's pause menu" loading="lazy" width="825" height="1200"><figcaption>Advance menu</figcaption></figure>
-    </div>
-    <p class="note">The games shown are the test suite's practice room and a homebrew Pong. Inkboy comes with no games.</p>
+    <p class="note">Everything in these screens is made up for the simulator: the practice room from the test suite, a homebrew Pong, and invented names, achievements and cheats. Inkboy comes with no games.</p>
 
     <div class="split">
       <div>
@@ -200,8 +205,57 @@
   </div>
 </section>
 
+<!-- ============================================================ doom -->
+<section id="doom" class="wrap">
+  <p class="kicker">New app · Inkfiend</p>
+  <h2>Doom, on an e-ink screen</h2>
+  <p class="lede narrow">
+    Inkfiend runs the Doom engine on the reader: id Software's GPL source, by way of Chocolate Doom and
+    doomgeneric, built into a Rosie app. It plays WAD files you provide, or fetches
+    <a href="https://freedoom.github.io">Freedoom</a>, a free game made for the engine, with one tap.
+    Then it gets a game drawn in 256 colours at 35 frames a second onto a black-and-white panel.
+  </p>
+
+  <div class="gallery four">
+    <figure><img src="img/inkfiend-list.png" alt="Inkfiend's list of games" loading="lazy" width="825" height="1200"><figcaption>Your WADs, or Freedoom</figcaption></figure>
+    <figure><img src="img/inkfiend-play.png" alt="Freedoom running in Inkfiend, drawn in black and white dots" loading="lazy" width="825" height="1200"><figcaption>Playing</figcaption></figure>
+    <figure><img src="img/inkfiend-walk.png" alt="Walking and turning in Freedoom" loading="lazy" width="825" height="1200"><figcaption>Walking and turning</figcaption></figure>
+    <figure><img src="img/inkfiend-map.png" alt="The automap" loading="lazy" width="825" height="1200"><figcaption>The map</figcaption></figure>
+  </div>
+  <p class="note">Real frames from Freedoom: Phase 1 (BSD licence), rendered by Inkfiend in the Rosie simulator at the panel's resolution. Inkfiend comes with no game data.</p>
+
+  <div class="split">
+    <div>
+      <h3>Dots that hold still</h3>
+      <p>
+        Each Doom pixel becomes two or three panel dots, so the 320 × 200 picture fills 800 × 500, all of it pure black and white
+        so the panel's quickest mode can draw it. The obvious way to make greys out of dots, spreading each dot's error onto its
+        neighbours as photos are printed, made the whole picture <b>boil</b> at the smallest change.
+      </p>
+      <ul class="ticks">
+        <li><b>A pattern fixed to the screen.</b> A 4 × 4 ordered pattern (17 greys) that doesn't move with the view, so a wall that stands still is the same dots in every frame.</li>
+        <li><b>Turn a dot only when its grey really moved.</b> The engine's lights flicker and textures shimmer. A dot whose grey moved by less than 10 out of 255 keeps the dots it has.</li>
+        <li><b>What the game shows, not how it tints it.</b> Doom tints the whole palette red when you're hit and gold for a pickup. On the panel that was the entire screen redrawn twice. Greys come from the base palette only.</li>
+        <li><b>Brighter and starker.</b> Half of a typical view is darker than 14 % grey, so the greys are lifted and spread into black shadows, white lights and wall patterns in between.</li>
+      </ul>
+      <p class="hint">On the right, the same slowly flickering wall drawn both ways. Count the dots that change each frame.</p>
+    </div>
+    <div>
+      <canvas id="boil" width="440" height="340" aria-label="Animation: error diffusion versus a fixed ordered pattern on a flickering image, with the number of dots changed per frame"></canvas>
+      <div class="boil-stats" id="boil-stats"><div><b>–</b><span>error diffusion: dots changed per frame</span></div><div><b>–</b><span>Inkfiend: dots changed per frame</span></div></div>
+    </div>
+  </div>
+
+  <div class="grid3 tight">
+    <div class="feat"><h3>Paced for the panel</h3><p>The engine runs every tic at its own 35 a second, but only draws a frame when Inkfiend looks, every 40 ms. Small changes such as the status bar go out at once. Walking changes most of the view, so it goes out whole, about eight frames a second, never a patchwork of two views.</p></div>
+    <div class="feat"><h3>No screen melt</h3><p>Doom's melting screen wipe is a dozen full pictures for nothing on e-ink. Screens change at once, and the buttons below the picture redraw alone without touching it.</p></div>
+    <div class="feat"><h3>Controls for a touch screen</h3><p>A held direction pad, FIRE, USE, strafe, RUN, weapons, MAP and the game's own menu, with several fingers at once. The page keys fire and use, and a USB keyboard plays as on a PC.</p></div>
+  </div>
+  <p class="note">Status: tuned in the simulator so far. How fast the engine and the dots run on the reader's Cortex-A7 is still to be measured on the device. Exploring and shooting at a distance play well; fast fights are hard to follow at eight frames a second.</p>
+</section>
+
 <!-- ============================================================ e-ink -->
-<section id="eink" class="wrap">
+<section id="eink" class="band"><div class="wrap">
   <p class="kicker">The display</p>
   <h2>How an e-ink waveform works, and how eros's adapts</h2>
   <p class="lede narrow">
@@ -292,10 +346,11 @@
       <button class="replay" id="turn-replay">Replay</button>
     </div>
   </div>
+</div>
 </section>
 
 <!-- ============================================================ connected -->
-<section id="connected" class="band">
+<section id="connected">
   <div class="wrap">
     <p class="kicker">Connected, on your terms</p>
     <h2>A real Linux system, with the network locked down</h2>
@@ -403,7 +458,7 @@
 
 <footer class="wrap">
   <p>eros is an independent project. It is not made, endorsed or supported by PocketBook.</p>
-  <p>Game Boy, Game Boy Color and Game Boy Advance are trademarks of Nintendo. Inkboy is not made, endorsed or supported by Nintendo, and comes with no games: play only games you have the right to play. Magic: The Gathering is a trademark of Wizards of the Coast.</p>
+  <p>Game Boy, Game Boy Color and Game Boy Advance are trademarks of Nintendo. Inkboy is not made, endorsed or supported by Nintendo, and comes with no games: play only games you have the right to play. DOOM is a trademark of id Software; Inkfiend is not made, endorsed or supported by id Software or ZeniMax, and comes with no game data. Freedoom is © the Freedoom contributors, BSD licence. Magic: The Gathering is a trademark of Wizards of the Coast.</p>
 </footer>
 
 <script src="site.js"></script>
