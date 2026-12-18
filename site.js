@@ -162,4 +162,92 @@
     new IntersectionObserver(([e]) => { if (e.isIntersecting && !started) { started = true; play(); } }, { threshold: 0.4 }).observe(uc);
     draw(0);
   }
+  // ---------------------------------------------------------------- waveform explorer
+  // The generator's model (docs/waveform-own.md): position x, 0 black .. 1 white; a frame of
+  // code B or W moves x by 1/P and clamps; P = full_swing_frames * temp_scale[range].
+  const wc = document.getElementById('wf');
+  if (wc) {
+    const ctx = wc.getContext('2d');
+    const TEMPS = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 51];
+    const SCALE = [2.4, 2.0, 1.7, 1.4, 1.15, 1.0, 0.9, 0.82, 0.75, 0.7];
+    const FULL = 30, HZ = 85, A2_REACH = 0.8, FAST_MAX_SCALE = 1.7;
+    const $ = id => document.getElementById(id);
+    const DESC = {
+      GL16: 'Least flashing, 16 greys. Swings toward one extreme just far enough, then back by the same number of frames to the target. Used for page turns.',
+      GC16: 'Flashing, 16 greys. A full black and white clear in the middle wipes out any ghost, so it lands exactly from anywhere. Used for a full refresh.',
+      DU: 'Direct update: black or white only (the nearest to the target grey). Quick, no flash of the whole screen.',
+      A2: 'Partial swing to black or white: drives 80 % of the way, so it is shorter but not quite full contrast.',
+      FAST: "eros's mode for typing and menus: drives only part of the way (the reach), marks the pixel, and cleans it later.",
+    };
+    let mode = 'GL16';
+    const range = t => { let i = 0; while (i < SCALE.length - 1 && t >= TEMPS[i + 1]) i++; return i; };
+    function seq(m, from, to, temp, reach) {
+      const sc = SCALE[range(temp)], P = FULL * sc, N = Math.ceil(P);
+      const x0 = from / 15, L = to / 15, rep = (c, n) => Array(Math.max(0, n)).fill(c);
+      let note = '';
+      if (m === 'FAST' && sc > FAST_MAX_SCALE) { m = 'GC16'; note = 'Below 10 °C FAST has no table: the driver plays it as GC16.'; }
+      let s = [];
+      const gl = (x0, L) => L < x0 ? [...rep('W', Math.round((1 - L) * P)), ...rep('B', Math.round((1 - L) * P))]
+                         : L > x0 ? [...rep('B', Math.round(L * P)), ...rep('W', Math.round(L * P))] : [];
+      if (m === 'GL16') s = gl(x0, L);
+      else if (m === 'DU') s = gl(x0, to >= 8 ? 1 : 0);
+      else if (m === 'GC16') { const d = Math.round((1 - L) * P); s = [...rep('W', d), ...rep('B', N), ...rep('W', N), ...rep('B', d)]; }
+      else {
+        const r = m === 'A2' ? A2_REACH : reach, k = Math.ceil(r * P), black = to < 8;
+        const done = m === 'A2' ? (black ? x0 === 0 : x0 === 1) : (black ? x0 <= 1 - r : x0 >= r);
+        if (!done) s = black ? [...rep('W', k), ...rep('B', k)] : [...rep('B', k), ...rep('W', k)];
+      }
+      const xs = [x0]; let x = x0;
+      for (const c of s) { x = Math.min(1, Math.max(0, x + (c === 'W' ? 1 : -1) / P)); xs.push(x); }
+      const target = m === 'DU' ? (to >= 8 ? 1 : 0) : (m === 'A2' || m === 'FAST') ? (to < 8 ? 0 : 1) : L;
+      return { s, xs, P, note, target, m };
+    }
+    function draw() {
+      const from = +$('wf-from').value, to = +$('wf-to').value, temp = +$('wf-temp').value, reach = $('wf-reach').value / 100;
+      $('wf-from-o').textContent = from === 15 ? '15 (white)' : from === 0 ? '0 (black)' : from;
+      $('wf-to-o').textContent = to === 15 ? '15 (white)' : to === 0 ? '0 (black)' : to;
+      $('wf-temp-o').textContent = temp + ' °C';
+      $('wf-reach-o').textContent = Math.round(reach * 100) + ' %';
+      $('wf-reach-l').style.display = mode === 'FAST' ? '' : 'none';
+      const r = seq(mode, from, to, temp, reach);
+      $('wf-desc').textContent = DESC[mode] + (r.note ? ' ' + r.note : '');
+      const W = wc.width, H = wc.height, L = 52, R = 12, T = 14, STRIP = 22, B = 44 + STRIP;
+      const n = Math.max(r.s.length, 1), maxF = Math.max(60, n);
+      const X = f => L + f / maxF * (W - L - R), Y = v => T + (1 - v) * (H - T - B);
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+      ctx.font = '11px ui-monospace, Menlo, monospace'; ctx.fillStyle = '#4a4a46'; ctx.strokeStyle = '#e3dfd4'; ctx.lineWidth = 1;
+      for (let g = 0; g <= 15; g += 5) { const y = Math.round(Y(g / 15)) + .5; ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(W - R, y); ctx.stroke(); }
+      ctx.fillText('white', 6, Y(1) + 4); ctx.fillText('black', 6, Y(0) + 4);
+      const step = maxF > 150 ? 50 : maxF > 70 ? 20 : 10;
+      for (let f = 0; f <= maxF - step * 0.6; f += step) ctx.fillText(String(f), X(f) - 4, H - STRIP - 26);
+      ctx.fillText('frames →', W - R - 58, H - STRIP - 26);
+      // target
+      ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = '#d29a12'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(L, Y(r.target)); ctx.lineTo(W - R, Y(r.target)); ctx.stroke(); ctx.restore();
+      ctx.fillStyle = '#b07f0c'; ctx.fillText('target', L + 4, Y(r.target) + (r.target > 0.9 ? 14 : -5));
+      // curve
+      ctx.strokeStyle = '#141414'; ctx.lineWidth = 2.5; ctx.beginPath();
+      r.xs.forEach((v, i) => i ? ctx.lineTo(X(i), Y(v)) : ctx.moveTo(X(0), Y(v))); ctx.stroke();
+      ctx.fillStyle = '#141414'; ctx.beginPath(); ctx.arc(X(r.xs.length - 1), Y(r.xs[r.xs.length - 1]), 4, 0, 7); ctx.fill();
+      // drive strip
+      const sy = H - STRIP - 8;
+      ctx.fillStyle = '#4a4a46'; ctx.fillText('drive', 6, sy + 14);
+      r.s.forEach((c, i) => {
+        ctx.fillStyle = c === 'B' ? '#141414' : '#fff';
+        ctx.fillRect(Math.floor(X(i)), sy, Math.ceil(X(i + 1) - X(i)) + 1, STRIP);
+      });
+      ctx.strokeStyle = '#141414'; ctx.strokeRect(L + .5, sy + .5, X(n) - L, STRIP - 1);
+      const b = r.s.filter(c => c === 'B').length, w = r.s.length - b;
+      $('wf-stats').innerHTML =
+        `<div><b>${r.s.length}</b><span>frames</span></div>` +
+        `<div><b>${Math.round(r.s.length / HZ * 1000)} ms</b><span>at ${HZ} frames a second</span></div>` +
+        `<div><b>${b} / ${w}</b><span>to black / to white: net drive ${b - w === 0 ? 'zero' : b - w}</span></div>`;
+    }
+    document.querySelectorAll('#wf-mode button').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('#wf-mode button').forEach(o => o.classList.remove('on'));
+      btn.classList.add('on'); mode = btn.dataset.m; draw();
+    }));
+    ['wf-from', 'wf-to', 'wf-temp', 'wf-reach'].forEach(id => $(id).addEventListener('input', draw));
+    draw();
+  }
 })();

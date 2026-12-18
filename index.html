@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>eros — an operating system for one e-reader</title>
-<meta name="description" content="eros is an operating system for the PocketBook InkPad Lite, built from the boot loader up: its own boot0 with DRAM init, kernel, e-ink driver, generated waveform, init and the Rosie reader — with Inkboy, a Game Boy, Game Boy Color and Advance emulator made for e-ink.">
+<meta name="description" content="eros is a complete operating system for the PocketBook InkPad Lite: its own boot loader, kernel, e-ink driver and waveform, and Rosie, a reader in Rust with a library, Calibre, an app store, offline Wikipedia, a Game Boy emulator, VPN, firewall and signed updates.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -12,11 +12,13 @@
 <header class="top">
   <a class="mark" href="#">eros</a>
   <nav>
+    <a href="#reading">Reading</a>
+    <a href="#apps">Apps</a>
     <a href="#inkboy">Inkboy</a>
     <a href="#eink">E-ink</a>
-    <a href="#stack">The stack</a>
-    <a href="#updates">Updates</a>
-    <a href="#status">Status</a>
+    <a href="#connected">Connected</a>
+    <a href="#fast">Speed</a>
+    <a href="#stack">Under the hood</a>
     <a href="https://github.com/tahuffman1s/eros-releases/releases">Releases</a>
   </nav>
 </header>
@@ -27,101 +29,129 @@
 <section class="hero">
   <div class="hero-text">
     <p class="kicker">E-Reader Operating System</p>
-    <h1>Every layer of one e-reader, written again.</h1>
+    <h1>A whole operating system for one e-reader.</h1>
     <p class="lede">
-      eros runs the PocketBook InkPad Lite with nothing from its original system:
-      its own first-stage boot loader and DRAM set-up, a mainline-based Linux kernel,
-      its own e-ink driver and waveform, its own init, and Rosie, a reader written in Rust.
-      And on top of all that, it plays Game Boy games on paper.
+      eros replaces everything on the PocketBook InkPad Lite, from the first instruction after
+      power-on to the page you're reading. It has its own boot loader, kernel, e-ink driver and
+      waveform, and its own init. On top runs Rosie, a reader written in Rust, with a library built
+      around covers, Calibre built in, an app store, and updates that roll themselves back.
     </p>
     <ul class="facts">
-      <li><b>Allwinner B288</b><span>2 × Cortex-A7, 512 MiB</span></li>
-      <li><b>9.7″ e-ink</b><span>1200 × 825, ED097TC2</span></li>
       <li><b>0.65 s</b><span>kernel to init</span></li>
-      <li><b>871</b><span>emulator test ROMs passing</span></li>
+      <li><b>0.6 s</b><span>to open <i>The Lord of the Rings</i> (was 13 s)</span></li>
+      <li><b>17</b><span>signed apps in the store</span></li>
+      <li><b>−29 %</b><span>e-ink update time vs. stock</span></li>
     </ul>
   </div>
-  <figure class="device">
-    <div class="bezel">
-      <img src="img/inkboy-play.png" alt="Inkboy playing on the reader: a Game Boy picture inside a drawn console, with touch buttons below" width="825" height="1200">
+  <figure class="device stack3">
+    <div class="bezel back l"><img src="img/app-weather-sunny.png" alt="" width="825" height="1200"></div>
+    <div class="bezel back r"><img src="img/inkboy-play.png" alt="" width="825" height="1200"></div>
+    <div class="bezel front">
+      <img src="img/app-wiki-article.png" alt="An offline Wikipedia article on the reader, with Weather and Inkboy behind it" width="825" height="1200">
     </div>
-    <figcaption>Inkboy, rendered by the Rosie simulator at the panel's resolution.</figcaption>
+    <figcaption>Wiki, Weather and Inkboy at the panel's 825 × 1200, from their simulators.</figcaption>
   </figure>
+</section>
+
+<!-- ============================================================ reading -->
+<section id="reading" class="band">
+  <div class="wrap">
+    <p class="kicker">Reading</p>
+    <h2>A reader built around covers and good type</h2>
+    <p class="lede narrow">
+      Rosie is one statically linked Rust program, and the only thing you ever see. It's drawn for 16 greys
+      and a slow screen: high contrast, no animation, big touch targets, and every change refreshed
+      with the right waveform for what changed.
+    </p>
+
+    <div class="grid3">
+      <div class="feat"><h3>Your library, organised</h3><p>Covers, authors, series, collections and folders, read from EPUB metadata and Calibre's own files, with search. A cold scan of 357 books (64.7 GB) on an SD card takes 8.7 s.</p></div>
+      <div class="feat"><h3>Opens anything</h3><p>EPUB, PDF and comics through MuPDF, plus DjVu. Only the chapter being read is laid out, so books open in a fraction of a second and a font change takes 0.2 s.</p></div>
+      <div class="feat"><h3>First-class Calibre</h3><p>Calibre's wireless device connection, a Calibre plugin that treats USB drive mode as one device, and an OPDS browser for Calibre, Kavita, Komga or public catalogs.</p></div>
+      <div class="feat"><h3>Look words up</h3><p>Tap a word for its meaning. WordNet, GCIDE and 300+ FreeDict and Wiktionary language pairs, in the standard StarDict format.</p></div>
+      <div class="feat"><h3>Light and rotation</h3><p>Warm and cold frontlight, page keys you can remap, and optional auto-rotate from the accelerometer, which turns the page upright when you flip the device.</p></div>
+      <div class="feat"><h3>Picks up where you left off</h3><p>After a long sleep the reader powers off to save battery. The next press of the power key brings you straight back to the same page, with no boot screen.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ apps -->
+<section id="apps" class="wrap">
+  <p class="kicker">Apps</p>
+  <h2>An app store, signed end to end</h2>
+  <p class="lede narrow">
+    Nothing extra is installed by default. Rosie's App Store reads a signed index, and every app
+    is a static Rust program built on the Rosie SDK, drawn for e-ink and checked before it's installed.
+  </p>
+  <div class="apps">
+    <figure><img src="img/app-wiki-article.png" alt="Wiki app showing an article" loading="lazy" width="825" height="1200"><figcaption><b>Wiki</b>Wikipedia offline: Kiwix ZIM files read natively, set in pages.</figcaption></figure>
+    <figure><img src="img/app-feeds-article.png" alt="Feeds app showing an article" loading="lazy" width="825" height="1200"><figcaption><b>Feeds</b>RSS, Atom and JSON Feed, kept for offline reading.</figcaption></figure>
+    <figure><img src="img/app-opds-books.png" alt="OPDS catalog list" loading="lazy" width="825" height="1200"><figcaption><b>OPDS</b>Browse and download from book catalogs.</figcaption></figure>
+    <figure><img src="img/app-weather-sunny.png" alt="Weather app" loading="lazy" width="825" height="1200"><figcaption><b>Weather</b>Now, 24 hours and 10 days, cached for offline use.</figcaption></figure>
+    <figure><img src="img/app-calendar-month.png" alt="Calendar month view" loading="lazy" width="825" height="1200"><figcaption><b>Calendar</b>CalDAV two-way sync, with offline edits.</figcaption></figure>
+    <figure><img src="img/app-notes-edit.png" alt="Notes editor" loading="lazy" width="825" height="1200"><figcaption><b>Notes</b>Plain text and Markdown.</figcaption></figure>
+    <figure><img src="img/app-terminal-ls.png" alt="Terminal" loading="lazy" width="825" height="1200"><figcaption><b>Terminal</b>A real VT100/xterm on a pty.</figcaption></figure>
+    <figure><img src="img/app-dictionaries-lookup.png" alt="Dictionary lookup" loading="lazy" width="825" height="1200"><figcaption><b>Dictionaries</b>Hundreds of free dictionaries, one tap to install.</figcaption></figure>
+    <figure><img src="img/app-localsend-nearby.png" alt="LocalSend nearby devices" loading="lazy" width="825" height="1200"><figcaption><b>LocalSend</b>Send books from your phone or laptop.</figcaption></figure>
+    <figure><img src="img/app-hiddenword-play.png" alt="Hidden Word game" loading="lazy" width="825" height="1200"><figcaption><b>Hidden Word</b>A daily word game in black, grey and white.</figcaption></figure>
+  </div>
+  <p class="note">Also: the NetSurf web browser (pages turn instead of scrolling), Files, Fonts, Calculator, Buttons (key remapping), a Magic: The Gathering companion, and Inkboy. Screens are from each app's simulator scripts.</p>
 </section>
 
 <!-- ============================================================ inkboy -->
 <section id="inkboy" class="band">
   <div class="wrap">
-    <p class="kicker">The showcase</p>
-    <h2>Inkboy: a Game Boy that runs on an e-ink screen</h2>
+    <p class="kicker">The showcase app</p>
+    <h2>Inkboy: Game Boy on paper</h2>
     <p class="lede narrow">
-      E-ink was never meant to move. A pixel takes over a tenth of a second to turn,
-      and the panel can't show 60 pictures a second. Inkboy is a Game Boy, Game Boy Color
-      and Game Boy Advance emulator written from scratch, in Rust, for a slow processor
-      and a slower screen. Then it gets those pictures onto the glass without tearing or flashing.
+      E-ink was never meant to move. Inkboy is a Game Boy, Game Boy Color and Game Boy Advance
+      emulator written from scratch in Rust, for a slow processor and a slower screen. It passes 871
+      hardware test programs, and it gets the picture onto the glass without tearing or flashing.
     </p>
 
     <div class="gallery">
-      <figure><img src="img/inkboy-boot.png" alt="Inkboy switching on" loading="lazy" width="825" height="1200"><figcaption>Switching on</figcaption></figure>
+      <figure><img src="img/inkboy-play.png" alt="Inkboy playing" loading="lazy" width="825" height="1200"><figcaption>Playing</figcaption></figure>
       <figure><img src="img/inkboy-shelf.png" alt="The shelf of games" loading="lazy" width="825" height="1200"><figcaption>The shelf</figcaption></figure>
       <figure><img src="img/inkboy-menu.png" alt="The pause menu" loading="lazy" width="825" height="1200"><figcaption>Pause menu</figcaption></figure>
       <figure><img src="img/inkboy-rewind.png" alt="The rewind bar" loading="lazy" width="825" height="1200"><figcaption>Two-minute rewind</figcaption></figure>
       <figure><img src="img/inkboy-advance.png" alt="A homebrew Pong game on the Advance core" loading="lazy" width="825" height="1200"><figcaption>Game Boy Advance</figcaption></figure>
     </div>
-    <p class="note">Screens come from the Rosie simulator. The games shown are the test suite's practice room and a homebrew Pong, under made-up names.</p>
+    <p class="note">The games shown are the test suite's practice room and a homebrew Pong. Inkboy comes with no games.</p>
 
-    <!-- accuracy -->
     <div class="split">
       <div>
-        <h3>Accurate to the dot, and proven</h3>
+        <h3>Accurate to the dot</h3>
         <p>
-          The Game Boy core models every instruction with the timing of each memory access,
-          and handles interrupts and HALT to the cycle. Its picture is drawn a line at a time. When a game
-          writes to scroll, palette or control registers <em>while that line is being sent</em>,
-          the rest of the line is drawn dot by dot from that moment, the way the console's own
-          circuit does it, glitches included.
+          Every instruction runs with the timing of each memory access, and interrupts and HALT are exact to the cycle.
+          When a game changes scroll or palette registers in the middle of a line, the rest of
+          that line is drawn dot by dot from that moment, the way the real circuit does it.
         </p>
         <p>
-          The sound chip runs tick for tick even though the reader has no speaker. It's
-          only worked out when a game reads it, so it costs no speed.
-        </p>
-        <p>
-          It is checked against the community's hardware test suites. Version 0.2.1 passed 356 of them;
-          today 871 pass, and each test runs on the console model its file name asks for.
+          For the Advance, game code is recompiled into native ARM on the reader, a block at a time,
+          with cycle counts kept identical to the interpreter. On a busy test program under qemu that's about 11× faster. No BIOS file is needed.
         </p>
       </div>
-      <div>
-        <table class="suites">
-          <thead><tr><th>Suite</th><th>Passes</th><th class="bar-col"></th></tr></thead>
-          <tbody>
-            <tr><td>Mooneye</td><td>112 / 115</td><td><i style="--p:97.4%"></i></td></tr>
-            <tr><td>Mooneye (wilbertpol)</td><td>115 / 121</td><td><i style="--p:95%"></i></td></tr>
-            <tr><td>Blargg, all of it</td><td>57 / 58</td><td><i style="--p:98.3%"></i></td></tr>
-            <tr><td>gbmicrotest</td><td>479 / 513</td><td><i style="--p:93.4%"></i></td></tr>
-            <tr><td>SameSuite</td><td>69 / 78</td><td><i style="--p:88.5%"></i></td></tr>
-            <tr><td>age</td><td>39 / 47</td><td><i style="--p:83%"></i></td></tr>
-          </tbody>
-        </table>
-        <p class="note">Plus <code>dmg-acid2</code>, <code>cgb-acid2</code> and <code>cgb-acid-hell</code>, matched pixel for pixel against reference pictures. Most of the remaining failures give no verdict, or test a different revision of the sound chip or the Super Game Boy.</p>
-      </div>
+      <table class="suites">
+        <thead><tr><th>Test suite</th><th>Passes</th><th class="bar-col"></th></tr></thead>
+        <tbody>
+          <tr><td>Mooneye</td><td>112 / 115</td><td><i style="--p:97.4%"></i></td></tr>
+          <tr><td>Blargg</td><td>57 / 58</td><td><i style="--p:98.3%"></i></td></tr>
+          <tr><td>gbmicrotest</td><td>479 / 513</td><td><i style="--p:93.4%"></i></td></tr>
+          <tr><td>SameSuite</td><td>69 / 78</td><td><i style="--p:88.5%"></i></td></tr>
+          <tr><td>age</td><td>39 / 47</td><td><i style="--p:83%"></i></td></tr>
+        </tbody>
+      </table>
     </div>
 
-    <!-- dither -->
     <div class="split">
       <div>
-        <h3>Four greys out of black and white</h3>
+        <h3>Four greys from black and white</h3>
         <p>
-          Grey levels on e-ink are slow, and greys left behind cause ghosting. So Inkboy draws only
-          pure black and white. Each Game Boy dot becomes a 5 × 5 block of panel dots, so the
-          160 × 144 screen fills 800 × 720 of the panel. Each grey is a fixed pattern inside that block:
-          8 of 25 dots black for light grey, 17 of 25 for dark grey.
+          Each Game Boy dot is a 5 × 5 block of panel dots. Light grey is a fixed pattern of 8 black dots out of 25, and dark grey is 17.
+          Because only pure black and white are ever drawn, the panel's quickest mode can be used, and
+          a part of the picture that doesn't change never flickers.
         </p>
-        <p>
-          Because the pattern is the same everywhere, a part of the picture that doesn't change
-          never flickers, and every game dot keeps its hard square edge. Colour games are ranked into the same
-          four shades, palette by palette, so they don't come out washed-out.
-        </p>
-        <p class="hint">Try it: click a grey to paint, drag on the canvas.</p>
+        <p class="hint">Try it: pick a grey and paint on the canvas.</p>
       </div>
       <div class="dither-box">
         <canvas id="dither" width="400" height="300" aria-label="Interactive canvas: Game Boy dots drawn as 5 by 5 panel patterns"></canvas>
@@ -134,84 +164,109 @@
       </div>
     </div>
 
-    <!-- tiles -->
     <div class="split">
       <div>
         <h3>Sending only what changed</h3>
         <p>
-          The game runs at its real 59.7 frames a second. Inkboy looks at the picture 25 times
-          a second (at once after a button press) and sends the panel only the 8 × 8 tiles that changed,
-          in its quickest mode.
+          The game runs at its real 59.7 frames a second. 25 times a second, Inkboy sends the panel
+          only the 8 × 8 tiles that changed. Tiles that touch go out together, so a sprite never arrives in halves.
+          A big change, like a battle starting, goes out as one picture. When the panel falls behind, Inkboy backs off instead of
+          piling up updates. One CPU core runs the game while the other drives the screen.
         </p>
-        <ul class="ticks">
-          <li><b>Neighbours go together.</b> Changed tiles that touch go out as one, so a sprite never arrives in two halves.</li>
-          <li><b>Big changes go whole.</b> If a third of the screen changes at once (a battle, a scroll), it waits until the game has finished drawing and sends one picture, not a patchwork.</li>
-          <li><b>Back off when the panel is full.</b> If the panel is behind, Inkboy waits 80 ms, then twice as long each time, up to 640 ms, instead of piling on updates and stuttering.</li>
-          <li><b>Two cores.</b> One core runs the game while the other puts the last frame on the panel, so neither waits.</li>
-        </ul>
       </div>
-      <div class="tiles-box">
+      <div>
         <canvas id="tiles" width="400" height="360" aria-label="Animation: a sprite moving over a tile grid, with the changed tiles highlighted"></canvas>
         <p class="note center">Highlighted tiles are sent; the rest of the panel is left alone.</p>
       </div>
     </div>
-
-    <!-- gba -->
-    <div class="split">
-      <div>
-        <h3>A dynamic recompiler for the Advance</h3>
-        <p>
-          The Game Boy Advance has an ARM7TDMI; the reader has a Cortex-A7. They share an
-          instruction set, so on the reader Inkboy translates the game's own code into native ARM,
-          a block at a time (up to a jump, or 40 instructions). Mostly that means renaming registers.
-          The game's flags live in the host CPU's own flags while a block runs.
-        </p>
-        <ul class="ticks">
-          <li>Thumb instructions become the matching ARM instruction, and constants loaded from the cartridge are baked into the code.</li>
-          <li>Blocks chain straight into each other until a line, timer or DMA is due.</li>
-          <li>Busy-wait loops that only poll memory are spotted and skipped ahead to the next event.</li>
-          <li>Cycles are counted exactly as the interpreter counts them. A test runs the same program both ways and wants the same end state and the same picture.</li>
-          <li>No BIOS needed: its calls (division, square roots, the decompressors, the affine helpers) are written in Rust.</li>
-        </ul>
-      </div>
-      <div class="stat-stack">
-        <div class="stat"><b>~11×</b><span>faster recompiled than interpreted, on a busy test program under qemu</span></div>
-        <div class="stat"><b>80×</b><span>real speed for the Game Boy Color core on one 2.3 GHz Xeon core, every frame drawn (130× when none is)</span></div>
-        <div class="stat"><b>All</b><span>of jsmolka's ARM, Thumb, memory, BIOS and save test programs pass</span></div>
-      </div>
-    </div>
-
-    <ul class="features">
-      <li><b>Rewind</b> two minutes, a moment every half second, held in at most 32 MB.</li>
-      <li><b>Battery saves</b> in the standard <code>.sav</code> format, real-time clocks included, written from their own thread.</li>
-      <li><b>Three save slots</b> with pictures, plus an automatic save of your place.</li>
-      <li><b>Fast forward</b> at 2, 3 or 5×.</li>
-      <li><b>Multi-touch buttons</b>: only the button pressed is redrawn, so the console body around it never flashes.</li>
-      <li><b>Box art</b> from the libretro thumbnail set, matched by No-Intro name. No games are included.</li>
-    </ul>
   </div>
 </section>
 
 <!-- ============================================================ e-ink -->
 <section id="eink" class="wrap">
   <p class="kicker">The display</p>
-  <h2>An e-ink driver, and a waveform from first principles</h2>
+  <h2>How an e-ink waveform works, and how eros's adapts</h2>
+  <p class="lede narrow">
+    An e-ink pixel is a layer of tiny charged black and white particles. To change it, the panel
+    applies a voltage for a number of <b>frames</b> (85 a second here), each one pushing the pixel toward black,
+    toward white, or not at all. The <b>waveform</b> is the table that lists those frames for every starting grey,
+    every target grey, every update mode and every temperature. eros generates its own from a small physical model,
+    without the stock table, so every part of it can be tuned.
+  </p>
+
+  <div class="wf">
+    <div class="wf-controls">
+      <fieldset>
+        <legend>Update mode</legend>
+        <div class="seg" id="wf-mode">
+          <button data-m="GL16" class="on">GL16</button>
+          <button data-m="GC16">GC16</button>
+          <button data-m="DU">DU</button>
+          <button data-m="A2">A2</button>
+          <button data-m="FAST">FAST</button>
+        </div>
+        <p class="mode-desc" id="wf-desc"></p>
+      </fieldset>
+      <label><span>From grey <output id="wf-from-o"></output></span>
+        <input type="range" id="wf-from" min="0" max="15" value="15"></label>
+      <label><span>To grey <output id="wf-to-o"></output></span>
+        <input type="range" id="wf-to" min="0" max="15" value="3"></label>
+      <label><span>Panel temperature <output id="wf-temp-o"></output></span>
+        <input type="range" id="wf-temp" min="0" max="50" value="25"></label>
+      <label id="wf-reach-l"><span>FAST reach <output id="wf-reach-o"></output></span>
+        <input type="range" id="wf-reach" min="50" max="95" value="70"></label>
+    </div>
+    <div class="wf-out">
+      <canvas id="wf" width="560" height="320" aria-label="Pixel position over the frames of the chosen waveform"></canvas>
+      <div class="wf-stats" id="wf-stats"></div>
+    </div>
+  </div>
+  <p class="note">The chart uses the generator's own model and default parameters (full swing of 30 frames at 25 °C). The real panel's numbers are still being tuned.</p>
+
+  <div class="grid3 tight">
+    <div class="feat">
+      <h3>It follows the temperature</h3>
+      <p>Cold ink moves slowly. The waveform has ten temperature ranges from 0 to 50 °C, and each one multiplies every frame count:
+      at 5 °C an update takes twice as many frames as at 25 °C. Before an update, the driver re-reads the panel's temperature if its last reading is over 30 s old. It swaps tables in a few milliseconds when the range changes.</p>
+    </div>
+    <div class="feat">
+      <h3>It never charges the panel</h3>
+      <p>Every transition in every mode has exactly as many push-to-black frames as push-to-white frames.
+      With balanced drive, a pixel can only change by hitting the "clamp" at black or white, so each scheme swings to an extreme and back.
+      The net DC across the ink is zero, which protects the panel. The build refuses any table that isn't balanced.</p>
+    </div>
+    <div class="feat">
+      <h3>It's tuned with a phone camera</h3>
+      <p>All the numbers live in one parameter file: full-swing time, the 16 grey positions, the temperature
+      multipliers, and per-mode scale and reach. eros draws test patterns on the panel, and a script
+      reads a photo of them and suggests the next changes. Rebuild, and the tables come out byte-identical every time.</p>
+    </div>
+    <div class="feat">
+      <h3>Speed against contrast</h3>
+      <p>FAST, eros's mode for typing and menus, drives a pixel only <i>part</i> of the way. <code>reach</code> is the knob: lower is faster but greyer.
+      Pixels it leaves behind are marked, and 1.5 s after you stop typing the driver cleans exactly those pixels back to true greys.</p>
+    </div>
+    <div class="feat">
+      <h3>Rosie picks the mode</h3>
+      <p>Key feedback, typing and menus use FAST. Page turns use the non-flashing GL16, with a full GC16 refresh once ghosting builds up.
+      Images flash more readily, and the clock updates quietly. Settings offer Speed, Balanced or Quality.</p>
+    </div>
+    <div class="feat">
+      <h3>Per-device override</h3>
+      <p>The driver can load a panel-specific waveform from a private record on the device's own storage and use it instead of the built-in one.
+      Updates never touch that record, and no release ever carries one.</p>
+    </div>
+  </div>
 
   <div class="split">
     <div>
       <h3>Turning a pixel around mid-flight</h3>
       <p>
-        An e-ink pixel is moved by a sequence of drive frames, at 85 Hz on this panel. Normally,
-        once a pixel starts a transition, a new request has to wait for it to finish, and then
-        do a whole transition back. For a game that changes its mind constantly, those waits are what make it feel laggy.
+        A game changes its mind all the time. Normally a pixel already in a transition must finish it, then make the
+        whole trip back. With the driver's <code>EROS_UPD_TURN</code> flag, the frames it has already had are played backwards
+        with the opposite drive. It's back where it started in the same number of frames, with a net drive of exactly zero.
       </p>
-      <p>
-        With the eros driver's <code>EROS_UPD_TURN</code> flag, the pixel is taken out of its
-        transition before the next frame and the frames it has already had are played backwards,
-        with the opposite drive. After the same number of frames it is back where it started, with a net
-        drive of exactly zero, whatever the waveform.
-      </p>
-      <p class="hint">Example: the picture changes its mind 10 frames into a 30-frame transition.</p>
+      <p class="hint">Example: a new picture arrives 10 frames into a 30-frame transition.</p>
     </div>
     <div class="turn-box">
       <canvas id="turn" width="440" height="300" aria-label="Chart: pixel position over frames, with and without turning around"></canvas>
@@ -219,26 +274,32 @@
       <button class="replay" id="turn-replay">Replay</button>
     </div>
   </div>
+</section>
 
-  <div class="split">
-    <div>
-      <h3>A clean-room waveform</h3>
-      <p>
-        A waveform is the table that says, for every temperature and every grey-to-grey change,
-        which voltage to put on a pixel at each frame. Panels ship with a proprietary one.
-        eros generates its own from a small physical model and a parameter file. The stock table is
-        never an input, and CI fails if anything derived from it reaches a release.
-      </p>
-      <p>
-        Every transition has exactly as many push-to-black frames as push-to-white frames, so
-        the panel never builds up a DC charge. The checker enforces this with zero tolerance, and the output is
-        byte-identical from run to run. eros also defines its own waveform container format (EWF) and tools to build and check it.
-      </p>
+<!-- ============================================================ connected -->
+<section id="connected" class="band">
+  <div class="wrap">
+    <p class="kicker">Connected, on your terms</p>
+    <h2>A real Linux system, with the network locked down</h2>
+    <div class="cards three">
+      <div class="card"><h3>WireGuard VPN</h3><p>Built into the kernel. Drop a provider's <code>.conf</code> on the device, connect with a tap, auto-connect on Wi-Fi, and an optional kill switch that leaves no route outside the tunnel.</p></div>
+      <div class="card"><h3>Firewall</h3><p>nftables with a short rule list managed from Settings. Incoming connections are refused except what you allow. The USB cable always stays open, so you can't lock yourself out.</p></div>
+      <div class="card"><h3>SSH</h3><p>Always available over the USB cable. Over Wi-Fi it's off by default, and when on it accepts keys only: no passwords.</p></div>
+      <div class="card"><h3>USB drive mode</h3><p>Plug into a computer and the internal storage and SD card appear as two drives. Calibre sees them as one device.</p></div>
+      <div class="card"><h3>Keyboards and mice</h3><p>Plug one into the USB-C port. You get a pointer (click to tap, scroll to turn pages) and typing in place of the on-screen keyboard, in every app.</p></div>
+      <div class="card"><h3>Overnight tasks</h3><p>Optional: the clock wakes the sleeping reader at a set hour to check for updates and sync with Calibre, without lighting the screen, then it goes back to sleep.</p></div>
     </div>
+  </div>
+</section>
+
+<!-- ============================================================ fast -->
+<section id="fast" class="wrap">
+  <p class="kicker">Speed</p>
+  <h2>Faster than the system it replaced</h2>
+  <div class="split top0">
     <div>
-      <h3>Faster than the original system</h3>
       <table class="bench">
-        <thead><tr><th>Update</th><th>Stock</th><th>eros</th><th></th></tr></thead>
+        <thead><tr><th>E-ink update</th><th>Stock</th><th>eros</th><th></th></tr></thead>
         <tbody>
           <tr><td>200 × 200 box, DU</td><td>328 ms</td><td>274 ms</td><td>−16 %</td></tr>
           <tr><td>Full-screen grey picture</td><td>755 ms</td><td>536 ms</td><td>−29 %</td></tr>
@@ -249,85 +310,44 @@
       </table>
       <p class="note">Median of 5 runs, same device, same day, 23 °C. The same static benchmark binary ran on both systems.</p>
     </div>
+    <ul class="bignums">
+      <li><b>1.5 → 0.65 s</b><span>kernel to init, after removing a one-second USB wait every driver queued behind</span></li>
+      <li><b>+45 %</b><span>internal storage reads, in HS200 mode: 104–112 MiB/s</span></li>
+      <li><b>2×</b><span>SD card reads (11.4 → 22.5 MiB/s), after fixing a clock the kernel was halving</span></li>
+      <li><b>2.4 → 3.3 MB/s</b><span>Wi-Fi downloads, same fix on the SDIO link</span></li>
+      <li><b>11.7 → 0.01 s</b><span>first free-space check on a 1 TB card</span></li>
+    </ul>
   </div>
 </section>
 
 <!-- ============================================================ stack -->
 <section id="stack" class="band">
   <div class="wrap">
-    <p class="kicker">From power button to page</p>
-    <h2>The whole boot chain is eros's own</h2>
+    <p class="kicker">Under the hood</p>
+    <h2>Every stage from power button to page</h2>
     <ol class="chain">
-      <li>
-        <span class="step">Boot ROM</span>
-        <p>The SoC's mask ROM finds <code>eGON.BT0</code> on the card or the eMMC. This is the only code eros didn't write.</p>
-      </li>
-      <li>
-        <span class="step">boot0</span>
-        <p>eros's own first stage: clocks, the power chip, and <b>DRAM training</b>, rewritten from GPL U-Boot sources behind a documented clean-room wall.</p>
-      </li>
-      <li>
-        <span class="step">Stage 2</span>
-        <p>An e-ink boot menu and logo, page-key checks, and an A/B selector with trial boots and automatic fallback. The vendor U-Boot never runs.</p>
-      </li>
-      <li>
-        <span class="step">Linux</span>
-        <p>Mainline with a B288 patch series, entered in secure SVC mode with no firmware underneath. It reaches init in <b>0.65 s</b>, down from 1.5 s.</p>
-      </li>
-      <li>
-        <span class="step">init</span>
-        <p>eros's own PID 1 and early init, a Buildroot musl userland, and the e-ink driver, touch, Wi-Fi, frontlight, suspend-to-idle and both CPU cores.</p>
-      </li>
-      <li>
-        <span class="step">Rosie</span>
-        <p>The reader, in Rust: books, dictionaries, notes, apps like Inkboy, and its own signed update path, run from RAM with automatic fallback.</p>
-      </li>
+      <li><span class="step">Boot ROM</span><p>The SoC's mask ROM, the only code eros didn't write.</p></li>
+      <li><span class="step">boot0</span><p>eros's own first stage: clocks, the power chip and <b>DRAM training</b>, written clean-room from GPL U-Boot sources.</p></li>
+      <li><span class="step">Stage 2</span><p>An e-ink boot menu and logo, and an A/B selector with trial boots. The vendor U-Boot never runs.</p></li>
+      <li><span class="step">Linux</span><p>Mainline with a B288 patch series, with no firmware underneath. It reaches init in <b>0.65 s</b>.</p></li>
+      <li><span class="step">init</span><p>eros's own PID 1, a Buildroot musl userland, suspend-to-idle, and both CPU cores.</p></li>
+      <li><span class="step">Rosie</span><p>Run from RAM by a launcher that verifies its signature and falls back if it hangs.</p></li>
     </ol>
 
-    <div class="cards">
-      <div class="card">
-        <h3>Wi-Fi with a decoded radio file</h3>
-        <p>The XR819 needs a per-device calibration file. eros decodes its element format with its own tool, and uses each device's own copy. No firmware is shipped.</p>
+    <div class="split">
+      <div>
+        <h3>Signed A/B updates that roll themselves back</h3>
+        <p>
+          The internal storage holds two system slots and two kernel slots. An update writes only the slot that isn't
+          running, checks its minisign signature, and boots it on trial. If the trial fails, the reader goes back
+          to the previous slot by itself. Rosie and the apps update separately, signed with the same key.
+        </p>
+        <p>
+          Releasing is a single step: add a CHANGELOG entry and push. CI builds the kernel, Buildroot, Rosie and the images,
+          tags the version, signs it and publishes it.
+        </p>
       </div>
-      <div class="card">
-        <h3>Sleep that wakes up</h3>
-        <p>Suspend-to-idle with wake from the power key, the page keys or an RTC alarm. A kernel patch stops the watchdog from resetting the device 16 seconds into a nap.</p>
-      </div>
-      <div class="card">
-        <h3>WireGuard built in</h3>
-        <p>Drop a provider's <code>.conf</code> onto the device and connect with a tap. There's an optional kill switch that leaves no route outside the tunnel.</p>
-      </div>
-      <div class="card">
-        <h3>Provenance on record</h3>
-        <p>Every piece that touches vendor territory (boot0, DRAM, e-ink) has a provenance document that says what was read, what wasn't, and why.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============================================================ updates -->
-<section id="updates" class="wrap">
-  <p class="kicker">Shipping it</p>
-  <h2>Signed A/B updates that roll themselves back</h2>
-  <div class="split">
-    <div>
-      <p>
-        The eMMC holds two system slots and two boot-package slots. An update writes only the
-        slot that isn't running, then boots it on trial. If the trial fails, the device returns
-        to the previous slot by itself.
-      </p>
-      <p>
-        Every release manifest is signed with minisign and checked on the device by
-        <code>eros-sig</code>, a small static Rust tool. Rosie can also update on its own: a
-        signed package verified at every start and run from RAM, falling back to the copy in
-        the system image if anything is wrong.
-      </p>
-      <p>
-        Releasing is a single step: add a CHANGELOG section and push. CI builds the kernel, Buildroot, Rosie and the
-        images, tags the version, and publishes it.
-      </p>
-    </div>
-    <pre class="flow" aria-label="Update flow">
+      <pre class="flow" aria-label="Update flow">
   running: slot A           inactive: slot B
  ┌──────────────┐          ┌──────────────┐
  │ eros 0.2.4   │  write → │ eros 0.2.5   │
@@ -338,34 +358,34 @@
          │                   ┌─────┴─────┐
          └──── fails ────────┘           └── ok → B is
               back to A                     the new A
-    </pre>
+      </pre>
+    </div>
+
+    <p class="note provenance">Every piece that touches vendor territory (boot0, DRAM, e-ink) has a written provenance record of what was read and what wasn't. No vendor firmware, Wi-Fi firmware or stock waveform is shipped: each device keeps its own copy of what it needs.</p>
   </div>
 </section>
 
 <!-- ============================================================ status -->
-<section id="status" class="band">
-  <div class="wrap narrow-block">
-    <p class="kicker">Honest status</p>
-    <h2>A work in progress</h2>
-    <ul class="ticks">
-      <li>Boot chain, kernel, e-ink driver, touch, page keys, frontlight, Wi-Fi, sleep, SMP, USB networking and cpufreq have all <b>run on the device</b>.</li>
-      <li>The full system has booted from SD and been installed on the eMMC with the A/B layout.</li>
-      <li>Not finished yet: a verified end-to-end flash of a release image by the flasher, and some Rosie features. Installing it today can leave the device needing USB recovery, so keep a full backup.</li>
-      <li>Inkboy's accuracy is proven by the test suites above, but its timings on the real panel are still being tuned by eye.</li>
-    </ul>
-    <p class="cta">
-      <a class="btn" href="https://github.com/tahuffman1s/eros-releases/releases">Release notes and images</a>
-      <a class="btn ghost" href="https://github.com/tahuffman1s/rosie">Rosie on GitHub</a>
-      <a class="btn ghost" href="https://github.com/tahuffman1s/rosie-apps/tree/main/apps/inkboy">Inkboy on GitHub</a>
-    </p>
-  </div>
+<section id="status" class="wrap narrow-block">
+  <p class="kicker">Honest status</p>
+  <h2>A work in progress</h2>
+  <ul class="ticks">
+    <li>The boot chain, kernel, e-ink driver, touch, page keys, frontlight, Wi-Fi, sleep, SMP, USB networking and cpufreq have all run on the device. The full system is installed on the internal storage with the A/B layout.</li>
+    <li>Some newer pieces (the firewall, VPN, USB drive mode) are tested off the device and still need hardware runs. The generated waveform's numbers are first guesses, still being tuned from photos.</li>
+    <li>Not finished yet: a verified end-to-end flash of a release by the flasher, and some Rosie features. Installing it today can leave the device needing USB recovery, so keep a full backup.</li>
+  </ul>
+  <p class="cta">
+    <a class="btn" href="https://github.com/tahuffman1s/eros-releases/releases">Release notes and images</a>
+    <a class="btn ghost" href="https://github.com/tahuffman1s/rosie">Rosie on GitHub</a>
+    <a class="btn ghost" href="https://github.com/tahuffman1s/rosie-apps">Apps on GitHub</a>
+  </p>
 </section>
 
 </main>
 
 <footer class="wrap">
   <p>eros is an independent project. It is not made, endorsed or supported by PocketBook.</p>
-  <p>Game Boy, Game Boy Color and Game Boy Advance are trademarks of Nintendo. Inkboy is not made, endorsed or supported by Nintendo, and comes with no games: play only games you have the right to play.</p>
+  <p>Game Boy, Game Boy Color and Game Boy Advance are trademarks of Nintendo. Inkboy is not made, endorsed or supported by Nintendo, and comes with no games: play only games you have the right to play. Magic: The Gathering is a trademark of Wizards of the Coast.</p>
 </footer>
 
 <script src="site.js"></script>
